@@ -46,6 +46,32 @@ const App = {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const el = document.getElementById(`screen-${id}`);
     if (el) el.classList.add('active');
+    this._updateJoinPanel(['waiting', 'vote', 'voted', 'p-results'].includes(id));
+  },
+
+  // Participant screens shown on a projector get a "Scan to join" QR panel on the right
+  // (wide screens only; CSS hides it on phones).
+  _updateJoinPanel(show) {
+    const panel = document.getElementById('joinSidePanel');
+    if (!panel) return;
+    if (!show || !this.currentCode) {
+      panel.hidden = true;
+      document.body.classList.remove('has-join-panel');
+      return;
+    }
+    if (panel.dataset.code !== this.currentCode) {
+      const url = this._getJoinUrl(this.currentCode);
+      const qrEl = document.getElementById('joinSideQr');
+      qrEl.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrEl, { text: url, width: 180, height: 180, colorDark: '#0f0f0f', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      }
+      document.getElementById('joinSideCode').textContent = this.currentCode;
+      document.getElementById('joinSideUrl').textContent = url.replace(/^https?:\/\//, '');
+      panel.dataset.code = this.currentCode;
+    }
+    panel.hidden = false;
+    document.body.classList.add('has-join-panel');
   },
 
   // ── Auth State ──────────────────────────────────────

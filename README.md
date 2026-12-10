@@ -171,3 +171,11 @@ Inspired by [Mentimeter](https://mentimeter.com).
 ## 📄 License
 
 MIT
+
+### Projector view for participants
+
+When a participant screen (`?join=<code>`: waiting, vote, voted, results) is shown on a screen 1100 px or wider, a **Scan to join** panel on the right shows the QR code, the room code and the join link, so the room can scan straight from the projector. Phones do not show the panel.
+
+### Trainer link
+
+`?results=<code>` is the trainer link: live bar chart, **+ Add option** (for example Team C, Team D; votes already cast are kept) and **↺ Reset poll** (clears every vote, keeps the code and QR).

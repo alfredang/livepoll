@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,900&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -361,6 +361,14 @@
     </div>
   </div>
 
+  <!-- Scan-to-join panel for participant screens on a big screen (projector) -->
+  <aside id="joinSidePanel" class="join-side-panel" aria-label="Scan to join this poll" hidden>
+    <div class="sidebar-label">Scan to join</div>
+    <div id="joinSideQr" class="sidebar-qr"></div>
+    <div class="sidebar-code" id="joinSideCode"></div>
+    <p class="sidebar-url" id="joinSideUrl"></p>
+  </aside>
+
 </div><!-- /#app -->
 
 <footer class="powered-by">Powered by <a href="https://www.tertiarycourses.com.sg/" target="_blank" rel="noopener noreferrer">Tertiary Infotech Academy Pte Ltd</a></footer>
@@ -376,7 +384,7 @@
 <script src="js/sync.js?v=8"></script>
 <script src="js/poll.js?v=9"></script>
 <script src="js/charts.js?v=8"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/app.js?v=11"></script>
 
 </body>
 </html>
