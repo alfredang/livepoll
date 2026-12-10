@@ -48,6 +48,7 @@
 | 🧭 **Multi-Question** | Create polls with multiple questions |
 | ↕️ **Drag to Reorder** | Reorder questions and options by dragging their handles |
 | ☑️ **Multiple Answers** | Per-question setting — let voters pick more than one option |
+| ➕ **Add Options Live** | Host adds an option (e.g. Team C) to the running question; votes cast so far are kept |
 | 👥 **Live Presence** | See participant count in real-time |
 | ✅ **Answer Highlight** | Your choice highlighted in results |
 | 🔐 **Google Sign-In** | Optional login to save polls to your account |
@@ -68,6 +69,8 @@
 8. Click **"Show Results"** to reveal votes, **"Next →"** for the next question
 
 Use **Copy results link** during a poll to open the live chart in a browser or on a projector. Anyone with the link can view aggregate results as votes arrive, including before you reveal results on the voting screen. The voting QR still opens the participant view. After the poll ends, the results link shows the final question.
+
+Use **+ Add option** (top right of the host screen and the results link) when another team or choice turns up mid-session: it suggests the next name (Team A, Team B → Team C), adds it to the current question, and every voter's screen shows it at once. Votes already cast are kept.
 
 Use **↺ Reset poll** (top right of the host screen and the results link) to clear every vote before the next class. It asks you to confirm, keeps the room code, QR code and questions, and reopens an ended poll on its first question. People already in the room can vote again straight away.
 

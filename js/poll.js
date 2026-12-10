@@ -70,6 +70,31 @@ const Poll = {
     }
   },
 
+  // Host adds an option (e.g. another team) to a live question. Votes already cast are kept;
+  // voters' screens re-render with the new option because they listen to the whole poll.
+  // Returns 'added', 'exists' or 'empty'.
+  async addOption(code, qIndex, label) {
+    const text = (label || '').trim().slice(0, 80);
+    if (!text) return 'empty';
+    let result = 'exists';
+    await Sync.ref(`polls/${code}/questions/${qIndex}/options`).transaction(opts => {
+      const list = Array.isArray(opts) ? opts : (opts ? Object.values(opts) : []);
+      if (list.some(o => String(o).toLowerCase() === text.toLowerCase())) { result = 'exists'; return; }
+      result = 'added';
+      return [...list, text];
+    });
+    return result;
+  },
+
+  // "Team A", "Team B" -> "Team C"; otherwise "Option N".
+  suggestNextOption(options) {
+    const list = options || [];
+    const last = String(list[list.length - 1] || '');
+    const m = last.match(/^(.*?)([A-Y])$/);
+    if (m) return m[1] + String.fromCharCode(m[2].charCodeAt(0) + 1);
+    return `Option ${list.length + 1}`;
+  },
+
   async submitVote(code, questionId, answer) {
     await Sync.set(`polls/${code}/responses/${questionId}/${Sync.sessionId}`, answer);
   },

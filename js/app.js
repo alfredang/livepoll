@@ -871,6 +871,36 @@ const App = {
       setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2000);
     };
 
+    // Add an option to the live question (e.g. Team C when a third team turns up)
+    document.getElementById('btnAddOption').onclick = async (event) => {
+      const btn = event.currentTarget;
+      const code = this.currentCode;
+      if (!code) return;
+      const poll = await Poll.get(code);
+      const idx = poll?.currentQuestion ?? 0;
+      const q = poll?.questions?.[idx];
+      if (!q) return;
+      const label = prompt(`Add an option to:\n"${q.text}"`, Poll.suggestNextOption(q.options));
+      if (label === null) return;
+      const text = btn.textContent;
+      btn.disabled = true;
+      try {
+        const res = await Poll.addOption(code, idx, label);
+        btn.textContent = res === 'added' ? 'Added ✓' : res === 'exists' ? 'Already there' : 'Nothing added';
+        // Host screen keeps its own copy of the question: refresh it (the results screen listens live).
+        const local = this.pollData?.questions?.[idx];
+        if (res === 'added' && local && this.role !== 'participant') {
+          const fresh = await Poll.get(code);
+          local.options = fresh.questions[idx].options;
+          this._paintHostTally(local, fresh.responses?.[local.id]);
+        }
+      } catch (err) {
+        console.error(err);
+        btn.textContent = 'Add failed';
+      }
+      setTimeout(() => { btn.textContent = text; btn.disabled = false; }, 2000);
+    };
+
     document.getElementById('btnHostCopyResults').onclick = (event) => {
       const url = `${location.origin}${location.pathname}?results=${this.currentCode}`;
       this._copyLink(this.currentCode, event.currentTarget, url);
