@@ -178,4 +178,6 @@ When a participant screen (`?join=<code>`: waiting, vote, voted, results) is sho
 
 ### Trainer link
 
-`?results=<code>` is the trainer link: live bar chart, **+ Add option** (for example Team C, Team D; votes already cast are kept) and **↺ Reset poll** (clears every vote, keeps the code and QR).
+`?results=<code>` is the trainer link: live bar chart, **+ Add option** (for example Team C, Team D; votes already cast are kept; in a multi-question poll it offers to add the option to every question), **← Prev / Next question →** for a multi-question poll (every phone follows), and **↺ Reset poll** (clears every vote and returns to question 1; keeps the code and QR).
+
+A participant who has answered stays on *Answer submitted* while others join or vote; the vote screen redraws only when the question or its options change.

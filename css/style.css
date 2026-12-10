@@ -1257,3 +1257,7 @@ body {
   }
   body.has-join-panel #app { margin-right: 260px; }
 }
+
+/* Trainer link: move the room between questions of a multi-question poll */
+.results-nav { display: none; gap: 8px; }
+#screen-host-active[data-results][data-multi-q="true"]:not([data-results-ended="true"]):not([data-results-unavailable]) .results-nav { display: flex; }

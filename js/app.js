@@ -636,6 +636,9 @@ const App = {
       status.textContent = poll.status === 'lobby' ? 'Waiting for the host to start…' : '';
       this._paintHostQuestion(q, idx, poll.questions.length);
       this._paintHostTally(q, poll.responses?.[q.id]);
+      screen.dataset.multiQ = String(poll.questions.length > 1);
+      document.getElementById('btnResultsPrev').disabled = idx <= 0;
+      document.getElementById('btnResultsNext').disabled = idx >= poll.questions.length - 1;
     }, () => showUnavailable('Could not load results. Reload this page to try again.'));
     this.listeners.push(off);
   },
@@ -714,8 +717,19 @@ const App = {
     const q   = poll.questions[idx];
 
     if (poll.status === 'active') {
-      this.myAnswer = null;
-      this._openVote(q, idx, poll.questions.length);
+      // Votes and joins also change the poll: redraw only when the question or its options change,
+      // and show "submitted" to someone who already answered this question.
+      const key = `${idx}|${(q.options || []).join('\u0001')}`;
+      const answered = poll.responses?.[q.id]?.[Sync.sessionId] != null;
+      const onVote = document.getElementById('screen-vote').classList.contains('active');
+      if (answered) {
+        if (!document.getElementById('screen-voted').classList.contains('active')) this.showScreen('voted');
+      } else if (!(onVote && this._voteKey === key)) {
+        this._voteKey = key;
+        this.myAnswer = null;
+        this._openVote(q, idx, poll.questions.length);
+      }
+      return;
     }
 
     if (poll.status === 'showing_results') {
@@ -897,6 +911,16 @@ const App = {
       setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2000);
     };
 
+    // Trainer link: move every phone to the previous / next question
+    const goTo = async (step) => {
+      const code = this.currentCode;
+      if (!code) return;
+      const poll = await Poll.get(code);
+      await Poll.goToQuestion(code, (poll?.currentQuestion ?? 0) + step);
+    };
+    document.getElementById('btnResultsPrev').onclick = () => goTo(-1);
+    document.getElementById('btnResultsNext').onclick = () => goTo(1);
+
     // Add an option to the live question (e.g. Team C when a third team turns up)
     document.getElementById('btnAddOption').onclick = async (event) => {
       const btn = event.currentTarget;
@@ -913,6 +937,12 @@ const App = {
       try {
         const res = await Poll.addOption(code, idx, label);
         btn.textContent = res === 'added' ? 'Added ✓' : res === 'exists' ? 'Already there' : 'Nothing added';
+        // A team vote asks the same teams in every question: offer to add the new option everywhere.
+        const others = (poll.questions || []).map((_, i) => i).filter(i => i !== idx);
+        if (res === 'added' && others.length &&
+            confirm(`Also add "${label.trim()}" to the other ${others.length === 1 ? 'question' : others.length + ' questions'}?`)) {
+          for (const i of others) await Poll.addOption(code, i, label);
+        }
         // Host screen keeps its own copy of the question: refresh it (the results screen listens live).
         const local = this.pollData?.questions?.[idx];
         if (res === 'added' && local && this.role !== 'participant') {

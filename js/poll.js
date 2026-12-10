@@ -65,9 +65,20 @@ const Poll = {
   async resetVotes(code) {
     await Sync.ref(`polls/${code}/responses`).remove();
     const poll = await Sync.get(`polls/${code}`);
-    if (poll && poll.status === 'ended') {
-      await Sync.update(`polls/${code}`, { status: 'active', currentQuestion: 0 });
-    }
+    // Back to question 1 so a multi-question poll starts over; an ended poll reopens.
+    const upd = { currentQuestion: 0 };
+    if (poll && poll.status === 'ended') upd.status = 'active';
+    if (poll) await Sync.update(`polls/${code}`, upd);
+  },
+
+  // Trainer link (results screen) moves the whole room to another question:
+  // every phone switches because participants follow currentQuestion.
+  async goToQuestion(code, idx) {
+    const poll = await Sync.get(`polls/${code}`);
+    const total = poll?.questions?.length || 0;
+    if (!total) return;
+    const to = Math.max(0, Math.min(total - 1, idx));
+    await Sync.update(`polls/${code}`, { currentQuestion: to, status: 'active' });
   },
 
   // Host adds an option (e.g. another team) to a live question. Votes already cast are kept;
